@@ -1,0 +1,1268 @@
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;1,9..40,300&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* ── Reset & base ─────────────────────────────────────────────────────────── */
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --c-ink:       #0f1117;
+  --c-ink-soft:  #3a3f4d;
+  --c-ink-muted: #6b7280;
+  --c-ink-ghost: #9ca3af;
+  --c-surface:   #f8f9fb;
+  --c-surface-2: #f0f2f5;
+  --c-surface-3: #e5e8ed;
+  --c-border:    rgba(15,17,23,0.09);
+  --c-border-strong: rgba(15,17,23,0.16);
+  --c-pass:   #11813a;
+  --c-pass-bg:#dcfce7;
+  --c-fail:   #dc2626;
+  --c-fail-bg:#fee2e2;
+  --c-warn:   #d97706;
+  --c-warn-bg:#fef3c7;
+  --c-accent: #0e7490;
+  --c-accent-bg:#cffafe;
+  --r-sm: 8px; --r-md: 12px; --r-lg: 16px; --r-xl: 20px;
+  --shadow-xs: 0 1px 2px rgba(0,0,0,.04),0 0 0 1px rgba(0,0,0,.04);
+  --shadow-sm: 0 2px 8px rgba(0,0,0,.06),0 0 0 1px rgba(0,0,0,.04);
+  --shadow-md: 0 4px 20px rgba(0,0,0,.08),0 0 0 1px rgba(0,0,0,.04);
+  --font-body: 'DM Sans',system-ui,sans-serif;
+  --font-mono: 'DM Mono',monospace;
+}
+body{font-family:var(--font-body);background:transparent;color:var(--c-ink);-webkit-font-smoothing:antialiased}
+#app{padding:1.25rem 1rem 2rem;max-width:900px;margin:0 auto;animation:fadeUp .35s ease both}
+@keyframes fadeUp{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+
+/* ── Header ──────────────────────────────────────────────────────────────── */
+.hdr{display:flex;align-items:center;gap:14px;margin-bottom:1.75rem;padding-bottom:1.25rem;border-bottom:1px solid var(--c-border)}
+.hdr-icon{width:40px;height:40px;border-radius:var(--r-md);background:linear-gradient(135deg,#0e7490 0%,#0891b2 100%);box-shadow:0 2px 8px rgba(14,116,144,.35);display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.hdr h1{font-size:19px;font-weight:600;letter-spacing:-.3px;color:var(--c-ink);line-height:1.2}
+.hdr p{font-size:14.5px;color:var(--c-ink-muted);margin-top:3px;font-weight:300}
+
+/* ── Upload zone ──────────────────────────────────────────────────────────── */
+.upload-zone{position:relative;border:1.5px dashed var(--c-border-strong);border-radius:var(--r-xl);padding:3.25rem 2rem;text-align:center;cursor:pointer;transition:border-color .2s,background .2s,box-shadow .2s;background:radial-gradient(circle,rgba(14,116,144,.04) 0%,transparent 60%),radial-gradient(var(--c-border) 1px,transparent 1px);background-size:100% 100%,20px 20px;background-position:center,0 0;overflow:hidden}
+.upload-zone:hover{border-color:var(--c-accent);box-shadow:0 0 0 4px rgba(14,116,144,.07)}
+.upload-zone.drag{border-color:var(--c-accent);background-color:rgba(14,116,144,.04);box-shadow:0 0 0 6px rgba(14,116,144,.1)}
+.upload-icon{width:52px;height:52px;margin:0 auto 1.1rem;border-radius:50%;background:white;box-shadow:var(--shadow-sm);display:flex;align-items:center;justify-content:center}
+.upload-zone h2{font-size:17px;font-weight:600;color:var(--c-ink);margin-bottom:.15rem;letter-spacing:-.2px}
+.upload-zone p{font-size:15px;color:var(--c-ink-muted);font-weight:300}
+.upload-zone input{display:none}
+
+/* ── Buttons ──────────────────────────────────────────────────────────────── */
+.btn{display:inline-flex;align-items:center;gap:7px;padding:8px 16px;border-radius:var(--r-md);border:1px solid var(--c-border-strong);background:white;font-family:var(--font-body);font-size:15px;font-weight:500;cursor:pointer;color:var(--c-ink-soft);transition:background .15s,box-shadow .15s,border-color .15s,color .15s;box-shadow:var(--shadow-xs);letter-spacing:-.1px}
+.btn:hover{background:var(--c-surface);border-color:var(--c-border-strong);color:var(--c-ink);box-shadow:var(--shadow-sm)}
+.btn.primary{background:var(--c-ink);color:white;border-color:var(--c-ink);box-shadow:0 2px 8px rgba(15,17,23,.2)}
+.btn.primary:hover{background:var(--c-ink-soft);border-color:var(--c-ink-soft)}
+.btn:disabled{opacity:.38;cursor:not-allowed;box-shadow:none}
+.btn-danger:hover{border-color:#b91c1c!important;color:#b91c1c}
+.btn-teal{color:var(--c-accent)}
+.btn-teal:hover{border-color:var(--c-accent)!important;color:var(--c-accent)}
+.btn.primary.btn-teal{background:var(--c-accent);border-color:var(--c-accent);color:white}
+.btn.primary.btn-teal:hover{background:#0e7490;border-color:#0e7490}
+.btn-green:hover{border-color:var(--c-pass)!important;color:var(--c-pass)}
+
+/* ── Progress ─────────────────────────────────────────────────────────────── */
+.progress-wrap{margin:1.75rem 0}
+.progress-bar-bg{height:5px;border-radius:100px;background:var(--c-surface-3);overflow:hidden;margin:8px 0}
+.progress-bar{height:100%;border-radius:100px;background:linear-gradient(90deg,#0e7490 0%,#22d3ee 100%);transition:width .4s cubic-bezier(.4,0,.2,1);box-shadow:0 0 8px rgba(14,116,144,.4)}
+.progress-label{font-size:14px;color:var(--c-ink-muted);font-weight:400}
+
+/* ── Summary cards ────────────────────────────────────────────────────────── */
+.summary-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:1.5rem}
+.summary-card{background:white;border-radius:var(--r-lg);padding:.9rem 1rem 1rem;text-align:center;box-shadow:var(--shadow-sm);border:1px solid var(--c-border);animation:fadeUp .4s ease both}
+.summary-card .num{font-size:28px;font-weight:600;line-height:1;letter-spacing:-1px;font-variant-numeric:tabular-nums}
+.summary-card .lbl{font-size:12.5px;color:#5f6470;margin-top:5px;text-transform:uppercase;letter-spacing:.08em;font-weight:500}
+.summary-card .sub{font-size:12px;color:var(--c-ink-ghost);margin-top:4px}
+.num-blue{color:#1d4ed8} .num-teal{color:#0e7490} .num-red{color:var(--c-fail)} .num-green{color:var(--c-pass)}
+
+/* ── View toggle & filter bar ──────────────────────────────────────────────── */
+.view-toggle-wrap{display:flex;align-items:center;justify-content:space-between;margin-bottom:1rem;flex-wrap:wrap;gap:8px}
+.view-toggle{display:flex;background:var(--c-surface-2);border:1px solid var(--c-border);border-radius:var(--r-lg);padding:3px;gap:2px}
+.view-btn{font-size:12px;padding:4px 11px;border-radius:var(--r-md);border:none;background:transparent;cursor:pointer;font-family:var(--font-body);font-weight:500;color:#565c6b;transition:all .15s;letter-spacing:-.1px;display:flex;align-items:center;gap:5px;white-space:nowrap}
+.view-btn:hover{color:var(--c-ink);background:white}
+.view-btn.active{background:white;color:var(--c-ink);box-shadow:var(--shadow-xs)}
+.sub-toggle-wrap{display:flex;align-items:center;gap:8px;margin-bottom:.75rem}
+.sub-toggle{display:flex;background:var(--c-surface-2);border:1px solid var(--c-border);border-radius:var(--r-md);padding:2px;gap:2px}
+.sub-btn{font-size:11.5px;padding:3px 9px;border-radius:var(--r-sm);border:none;background:transparent;cursor:pointer;font-family:var(--font-body);font-weight:500;color:#565c6b;transition:all .15s}
+.sub-btn:hover{color:var(--c-ink);background:white}
+.sub-btn.active{background:white;color:var(--c-ink);box-shadow:var(--shadow-xs)}
+
+/* ── Module/section blocks ─────────────────────────────────────────────────── */
+.module-block{border:1px solid var(--c-border);border-radius:var(--r-lg);margin-bottom:1rem;overflow:hidden;background:white;box-shadow:var(--shadow-xs)}
+.module-hdr{display:flex;align-items:center;justify-content:space-between;padding:.85rem 1.1rem;background:linear-gradient(to right,var(--c-surface),var(--c-surface-2));border-bottom:1px solid var(--c-border);gap:10px;cursor:pointer;user-select:none}
+.module-hdr:hover{background:linear-gradient(to right,var(--c-surface-2),var(--c-surface-3))}
+.module-name{display:flex;align-items:center;gap:8px}
+.module-name h3{font-size:15px;font-weight:600;color:var(--c-ink);letter-spacing:-.2px}
+.module-count{font-size:11px;color:var(--c-ink-ghost);font-weight:400}
+.module-body{padding:.5rem .75rem .75rem}
+.chevron{font-size:11px;color:var(--c-ink-ghost);transition:transform .25s cubic-bezier(.4,0,.2,1);flex-shrink:0}
+.chevron.open{transform:rotate(180deg)}
+
+/* ── Page blocks ──────────────────────────────────────────────────────────── */
+.page-block{border:1px solid var(--c-border);border-radius:var(--r-md);margin-bottom:.5rem;overflow:hidden;background:var(--c-surface)}
+.page-block:last-child{margin-bottom:0}
+.page-hdr{display:flex;align-items:center;justify-content:space-between;padding:.55rem .9rem;cursor:pointer;user-select:none;gap:8px;transition:background .15s}
+.page-hdr:hover{background:var(--c-surface-2)}
+.page-hdr h4{font-size:13.5px;font-weight:500;color:var(--c-ink);letter-spacing:-.1px;display:flex;align-items:center;gap:6px}
+.page-body{padding:.4rem .9rem .65rem;border-top:1px solid var(--c-border);background:white}
+
+/* ── Type badges ──────────────────────────────────────────────────────────── */
+.type-badge{display:inline-flex;align-items:center;gap:3px;font-size:10.5px;font-weight:600;padding:1.5px 7px;border-radius:100px;white-space:nowrap;flex-shrink:0;font-family:var(--font-mono);letter-spacing:.02em}
+.count-badge{font-size:11.5px;padding:1.5px 7px;border-radius:100px;font-weight:600;letter-spacing:.01em;white-space:nowrap}
+
+/* ── Link rows ──────────────────────────────────────────────────────────────── */
+.link-row{display:grid;grid-template-columns:auto 1fr auto;gap:8px;align-items:start;padding:.5rem 0;border-bottom:1px solid var(--c-border)}
+.link-row:last-child{border-bottom:none}
+.link-text{font-size:13.5px;color:var(--c-ink-soft);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:220px}
+.link-href{font-size:11.5px;color:var(--c-ink-ghost);font-family:var(--font-mono);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:2px}
+.link-source{font-size:11px;color:var(--c-ink-ghost);text-align:right;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:160px}
+.link-main{min-width:0}
+
+/* ── File rows ──────────────────────────────────────────────────────────────── */
+.file-row{display:flex;align-items:center;gap:8px;padding:.4rem 0;border-bottom:1px solid var(--c-border);min-width:0}
+.file-row:last-child{border-bottom:none}
+.file-name{font-size:13px;font-family:var(--font-mono);color:var(--c-ink-soft);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex:1;min-width:0}
+.file-path{font-size:11px;color:var(--c-ink-ghost);font-family:var(--font-mono);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.file-size{font-size:11px;color:var(--c-ink-ghost);white-space:nowrap;font-family:var(--font-mono);flex-shrink:0}
+
+/* ── Branding flag rows ─────────────────────────────────────────────────────── */
+.flag-row{padding:.65rem .9rem;border:1px solid var(--c-border);border-radius:var(--r-md);margin-bottom:.45rem;background:white}
+.flag-row:last-child{margin-bottom:0}
+.flag-header{display:flex;align-items:center;gap:8px;margin-bottom:.4rem}
+.flag-context{font-size:13px;color:var(--c-ink-soft);line-height:1.65;background:var(--c-surface);border-radius:var(--r-sm);padding:.45rem .65rem;font-family:var(--font-mono);word-break:break-word}
+.flag-highlight{background:#fef08a;color:#713f12;border-radius:2px;padding:0 2px;font-weight:600}
+.flag-meta{font-size:11.5px;color:var(--c-ink-ghost);margin-top:.35rem}
+.empty-state{text-align:center;padding:2.5rem 2rem;color:var(--c-ink-muted);font-size:15px}
+.empty-icon{font-size:2.5rem;margin-bottom:.75rem;display:block}
+
+/* ── File info & actions ─────────────────────────────────────────────────────── */
+.file-info{display:flex;align-items:center;gap:12px;padding:.85rem 1rem;background:white;border-radius:var(--r-lg);border:1px solid var(--c-border);box-shadow:var(--shadow-xs);margin-top:1rem}
+.file-info p{font-size:15px;color:var(--c-ink);font-weight:500}
+.file-info span{font-size:14px;color:var(--c-ink-muted)}
+.file-close-btn{display:flex;align-items:center;justify-content:center;width:28px;height:28px;border-radius:50%;border:1px solid var(--c-border-strong);background:white;color:var(--c-ink-muted);cursor:pointer;flex-shrink:0;transition:background .15s,color .15s,border-color .15s;box-shadow:var(--shadow-xs)}
+.file-close-btn:hover{background:var(--c-fail-bg);color:var(--c-fail);border-color:rgba(220,38,38,.25)}
+.actions{display:flex;gap:6px;margin-top:1.25rem;flex-wrap:wrap}
+#results{display:none}
+#upload-area{display:block}
+
+/* ── Course title bar ──────────────────────────────────────────────────────── */
+.course-title-bar{display:flex;align-items:center;gap:8px;margin-bottom:.65rem;padding:.6rem .85rem;background:linear-gradient(to right,rgba(14,116,144,.06),rgba(14,116,144,.02));border:1px solid rgba(14,116,144,.15);border-radius:var(--r-md)}
+
+/* ── Modal ──────────────────────────────────────────────────────────────────── */
+.modal-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.4);z-index:950}
+.modal{display:none;position:fixed;top:50%;left:50%;transform:translate(-50%,-54%);background:white;border-radius:16px;box-shadow:0 8px 40px rgba(0,0,0,.18);z-index:951;width:min(420px,90vw);padding:1.5rem 1.5rem 1.25rem;animation:fadeUp .2s ease}
+.modal-icon{width:36px;height:36px;border-radius:50%;background:#fee2e2;display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:1px}
+
+/* ── Jump btn ────────────────────────────────────────────────────────────────── */
+#jump-btn{display:none;position:fixed;bottom:1.5rem;right:1.5rem;z-index:800;width:38px;height:38px;border-radius:50%;background:var(--c-ink);border:none;cursor:pointer;box-shadow:0 2px 12px rgba(0,0,0,.22);color:white;align-items:center;justify-content:center;transition:background .15s}
+#jump-btn:hover{background:var(--c-ink-soft)}
+
+.category-heading{font-size:12px;font-weight:600;color:var(--c-ink-ghost);text-transform:uppercase;letter-spacing:.07em;padding:.2rem 0 .4rem;margin-top:.85rem;border-bottom:1px solid var(--c-border);margin-bottom:.5rem}
+.category-heading:first-child{margin-top:0}
+</style>
+
+<div id="app">
+  <div class="hdr">
+    <div class="hdr-icon">
+      <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
+        <circle cx="8.5" cy="8.5" r="5.5" stroke="white" stroke-width="1.5"/>
+        <path d="M13 13l3.5 3.5" stroke="white" stroke-width="1.75" stroke-linecap="round"/>
+        <path d="M6.5 8.5h4M8.5 6.5v4" stroke="white" stroke-width="1.3" stroke-linecap="round"/>
+      </svg>
+    </div>
+    <div>
+      <h1>Canvas Content Scanner</h1>
+      <p>Inventory all files &amp; links by type and source · Flag MLFTC / college branding in course exports</p>
+    </div>
+  </div>
+
+  <div id="upload-area">
+    <div style="margin-bottom:1.5rem">
+      <p style="font-size:15px;color:var(--c-ink-soft);line-height:1.7;margin-bottom:1.1rem">
+        Upload a Canvas course export to generate a full inventory of every link, embedded resource, and file — sorted by type and source — and to automatically flag any instances of MLFTC or college name branding in the content.
+      </p>
+      <details style="background:var(--c-surface);border:1px solid var(--c-border);border-radius:var(--r-lg);overflow:hidden">
+        <summary style="padding:.8rem 1.1rem;font-size:15px;font-weight:500;color:var(--c-ink);cursor:pointer;user-select:none;list-style:none;display:flex;align-items:center;justify-content:space-between;gap:8px">
+          <span>How to export your course from Canvas</span>
+          <svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M2 4.5l5 5 5-5" stroke="var(--c-ink-ghost)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </summary>
+        <div style="padding:.1rem 1.1rem 1rem;border-top:1px solid var(--c-border)">
+          <ol style="margin:.75rem 0 0 1.1rem;display:flex;flex-direction:column;gap:.55rem">
+            <li style="font-size:14.5px;color:var(--c-ink-soft);line-height:1.6">Open your course in Canvas and go to <strong>Settings</strong> (bottom of the left-hand navigation).</li>
+            <li style="font-size:14.5px;color:var(--c-ink-soft);line-height:1.6">Click <strong>Export Course Content</strong> in the right-hand sidebar.</li>
+            <li style="font-size:14.5px;color:var(--c-ink-soft);line-height:1.6">Select <strong>Course</strong> as the export type, then click <strong>Create Export</strong>.</li>
+            <li style="font-size:14.5px;color:var(--c-ink-soft);line-height:1.6">Wait for Canvas to prepare the file, then download the <strong>.imscc</strong> file and upload it below.</li>
+          </ol>
+          <p style="font-size:13.5px;color:var(--c-ink-ghost);margin-top:.85rem">The file stays in your browser — nothing is uploaded to any server.</p>
+        </div>
+      </details>
+    </div>
+
+    <div class="upload-zone" id="drop-zone" onclick="document.getElementById('file-input').click()">
+      <div class="upload-icon">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4M17 8l-5-5-5 5M12 3v12" stroke="var(--c-ink-muted)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </div>
+      <h2 style="margin-bottom:.2rem">Drop your Canvas export here</h2>
+      <b>or click to browse</b>
+      <p style="margin-top:.35rem">Accepts .imscc or .zip files exported from Canvas</p>
+      <input type="file" id="file-input" accept=".imscc,.zip">
+    </div>
+
+    <div id="file-preview" style="display:none">
+      <div class="file-info">
+        <svg width="18" height="18" viewBox="0 0 20 20" fill="none"><path d="M13 2H6a2 2 0 00-2 2v12a2 2 0 002 2h8a2 2 0 002-2V7l-3-5z" stroke="var(--c-ink-muted)" stroke-width="1.5"/><polyline points="13 2 13 7 18 7" stroke="var(--c-ink-muted)" stroke-width="1.5"/></svg>
+        <div style="flex:1;min-width:0">
+          <p id="file-name" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">file.imscc</p>
+          <span id="file-size"></span>
+        </div>
+        <button class="file-close-btn" onclick="resetTool()" aria-label="Remove file">
+          <svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M2 2l10 10M12 2L2 12" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"/></svg>
+        </button>
+      </div>
+      <div style="margin-top:1rem">
+        <label for="canvas-url-input" style="display:block;font-size:14.5px;font-weight:500;color:var(--c-ink-soft);margin-bottom:6px">
+          Canvas course URL
+          <span style="font-weight:400;color:var(--c-ink-ghost);margin-left:4px">— optional, enables direct page links in the report</span>
+        </label>
+        <div style="position:relative">
+          <svg width="14" height="14" viewBox="0 0 14 14" fill="none" style="position:absolute;left:10px;top:50%;transform:translateY(-50%);pointer-events:none;flex-shrink:0"><path d="M7 1a6 6 0 100 12A6 6 0 007 1zM1 7h12M7 1a9.5 9.5 0 010 12M7 1a9.5 9.5 0 000 12" stroke="var(--c-ink-ghost)" stroke-width="1.2" stroke-linecap="round"/></svg>
+          <input id="canvas-url-input" type="url" placeholder="https://canvas.instructure.com/courses/123456"
+            style="width:100%;padding:8px 10px 8px 30px;border:1px solid var(--c-border-strong);border-radius:var(--r-md);font-family:var(--font-body);font-size:15px;color:var(--c-ink);background:white;box-shadow:var(--shadow-xs);outline:none;transition:border-color .15s,box-shadow .15s"
+            onfocus="this.style.borderColor='var(--c-accent)';this.style.boxShadow='0 0 0 3px rgba(14,116,144,.1)'"
+            onblur="this.style.borderColor='';this.style.boxShadow='var(--shadow-xs)'">
+        </div>
+        <p style="font-size:13.5px;color:var(--c-ink-ghost);margin-top:5px">Paste the URL from your browser while viewing any page in this course.</p>
+      </div>
+      <div style="display:flex;gap:8px;margin-top:1rem;flex-wrap:wrap;align-items:center">
+        <button class="btn primary btn-teal" id="run-btn" onclick="runScan()">
+          <svg width="13" height="13" viewBox="0 0 13 13" fill="none"><circle cx="5.5" cy="5.5" r="4" stroke="currentColor" stroke-width="1.3"/><path d="M9 9l2.5 2.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/><path d="M4 5.5h3M5.5 4v3" stroke="currentColor" stroke-width="1.1" stroke-linecap="round"/></svg>
+          Run Content Scan
+        </button>
+      </div>
+    </div>
+
+    <div id="progress-area" style="display:none">
+      <div class="progress-wrap">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px">
+          <span class="progress-label" id="progress-label">Parsing course structure…</span>
+          <span class="progress-label" id="progress-pct">0%</span>
+        </div>
+        <div class="progress-bar-bg"><div class="progress-bar" id="progress-bar" style="width:0%"></div></div>
+      </div>
+    </div>
+  </div><!-- /upload-area -->
+
+  <div id="results">
+    <div id="course-title-bar" class="course-title-bar" style="display:none">
+      <svg width="14" height="14" viewBox="0 0 14 14" fill="none"><rect x="1" y="3" width="12" height="9" rx="1.5" stroke="#0e7490" stroke-width="1.2"/><path d="M5 3V2a2 2 0 014 0v1" stroke="#0e7490" stroke-width="1.2"/></svg>
+      <span id="course-title-text" style="font-size:16px;font-weight:600;color:#0e7490;letter-spacing:-.2px"></span>
+    </div>
+
+    <div class="summary-grid" id="summary-cards">
+      <div class="summary-card">
+        <div class="num num-blue" id="card-links">—</div>
+        <div class="lbl">Links &amp; Embeds</div>
+        <div class="sub" id="card-links-sub"></div>
+      </div>
+      <div class="summary-card">
+        <div class="num num-teal" id="card-files">—</div>
+        <div class="lbl">Course Files</div>
+        <div class="sub" id="card-files-sub"></div>
+      </div>
+      <div class="summary-card">
+        <div class="num" id="card-branding">—</div>
+        <div class="lbl">Branding Flags</div>
+        <div class="sub" id="card-branding-sub"></div>
+      </div>
+    </div>
+
+    <!-- Main view toggle -->
+    <div class="view-toggle-wrap">
+      <div class="view-toggle">
+        <button class="view-btn active" id="vb-links" onclick="setMainView('links')">
+          <svg width="12" height="12" viewBox="0 0 12 12" fill="none"><path d="M4.5 7.5L7.5 4.5M3 4.5A1.5 1.5 0 005.121 6.62l.379-.37M8.88 5.38A1.5 1.5 0 006.879 3.38L6.5 3.76" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/></svg>
+          Links &amp; Embeds
+        </button>
+        <button class="view-btn" id="vb-files" onclick="setMainView('files')">
+          <svg width="12" height="12" viewBox="0 0 12 12" fill="none"><path d="M7 1H3a1 1 0 00-1 1v8a1 1 0 001 1h6a1 1 0 001-1V4L7 1z" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round"/><path d="M7 1v3h3" stroke="currentColor" stroke-width="1.2"/></svg>
+          Course Files
+        </button>
+        <button class="view-btn" id="vb-branding" onclick="setMainView('branding')">
+          <svg width="12" height="12" viewBox="0 0 12 12" fill="none"><path d="M6 1l1.2 3.7H11L8 6.9l1.2 3.7L6 8.5 2.8 10.6 4 6.9 1 4.7h3.8z" stroke="currentColor" stroke-width="1.1" stroke-linejoin="round"/></svg>
+          Branding Flags
+        </button>
+      </div>
+    </div>
+
+    <div id="results-body"></div>
+
+    <div class="actions">
+      <button class="btn btn-green" onclick="downloadCSV()">
+        <svg width="13" height="13" viewBox="0 0 14 14" fill="none"><path d="M2 10.5v1.5a1 1 0 001 1h8a1 1 0 001-1v-1.5" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/><path d="M7 1v7.5M4.5 6L7 8.5 9.5 6" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        Download CSV
+      </button>
+      <button class="btn btn-danger" onclick="resetTool()">
+        <svg width="13" height="13" viewBox="0 0 14 14" fill="none"><path d="M2 2l10 10M12 2L2 12" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/></svg>
+        Clear &amp; restart
+      </button>
+    </div>
+  </div><!-- /results -->
+</div><!-- /app -->
+
+<!-- ── Not-a-Canvas-export modal ──────────────────────────────────────────── -->
+<div class="modal-overlay" id="nc-overlay" onclick="closeNotCanvasModal()"></div>
+<div class="modal" id="nc-modal">
+  <div style="display:flex;align-items:flex-start;gap:12px;margin-bottom:1rem">
+    <div class="modal-icon">
+      <svg width="18" height="18" viewBox="0 0 18 18" fill="none"><path d="M9 3L1.5 15h15L9 3z" stroke="#b91c1c" stroke-width="1.5" stroke-linejoin="round"/><path d="M9 8v3.5" stroke="#b91c1c" stroke-width="1.5" stroke-linecap="round"/><circle cx="9" cy="13.5" r=".75" fill="#b91c1c"/></svg>
+    </div>
+    <div>
+      <h2 style="font-size:15px;font-weight:600;color:#0f1117;margin-bottom:4px">This doesn't look like a Canvas export</h2>
+      <p style="font-size:14px;color:#6b7280;line-height:1.6">The file doesn't contain the expected Canvas course structure. Please export your course from <strong>Canvas → Settings → Export Course Content</strong> and upload the <strong>.imscc</strong> file.</p>
+      <p id="nc-err" style="display:none;font-size:12px;color:#9ca3af;margin-top:6px;font-family:monospace"></p>
+    </div>
+  </div>
+  <div style="display:flex;justify-content:flex-end">
+    <button class="btn" onclick="closeNotCanvasModal()">Try another file</button>
+  </div>
+</div>
+
+<!-- ── File error modal ───────────────────────────────────────────────────── -->
+<div class="modal-overlay" id="fe-overlay" onclick="closeFileErrorModal()"></div>
+<div class="modal" id="fe-modal">
+  <div style="display:flex;align-items:flex-start;gap:12px;margin-bottom:1rem">
+    <div class="modal-icon">
+      <svg width="18" height="18" viewBox="0 0 18 18" fill="none"><circle cx="9" cy="9" r="7.5" stroke="#b91c1c" stroke-width="1.5"/><path d="M6 6l6 6M12 6l-6 6" stroke="#b91c1c" stroke-width="1.5" stroke-linecap="round"/></svg>
+    </div>
+    <div>
+      <h2 style="font-size:15px;font-weight:600;color:#0f1117;margin-bottom:4px">File not recognised</h2>
+      <p id="fe-msg" style="font-size:14px;color:#6b7280;line-height:1.5"></p>
+      <p style="font-size:14px;color:#6b7280;line-height:1.5;margin-top:6px">Please upload a <strong>.imscc</strong> or <strong>.zip</strong> file exported from Canvas.</p>
+    </div>
+  </div>
+  <div style="display:flex;justify-content:flex-end">
+    <button class="btn" onclick="closeFileErrorModal()">Try another file</button>
+  </div>
+</div>
+
+<!-- ── Jump to top ────────────────────────────────────────────────────────── -->
+<button id="jump-btn" onclick="window.scrollTo({top:0,behavior:'smooth'})" title="Jump to top" style="display:none">
+  <svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M2 9l5-5 5 5" stroke="white" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+</button>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+<script>
+
+// ── Constants ────────────────────────────────────────────────────────────────
+
+const LINK_TYPE_INFO = {
+  ext_typeform:    { label:'Typeform / VideoAsk',     col:'#6d28d9', bg:'#ede9fe' },
+  ext_google:      { label:'Google',                  col:'#1558d6', bg:'#dbeafe' },
+  ext_asu:         { label:'ASU',                     col:'#8b0000', bg:'#ffe4e4' },
+  ext_aws:         { label:'AWS (CloudFront)',         col:'#b45309', bg:'#fef3c7' },
+  ext_other:       { label:'Other External Links',    col:'#374151', bg:'#f1f5f9' },
+  youtube:         { label:'YouTube / Video Links',   col:'#b91c1c', bg:'#fee2e2' },
+  download_pdf:    { label:'PDF Downloads',           col:'#9a3412', bg:'#ffedd5' },
+  download_office: { label:'Office File Downloads',   col:'#14532d', bg:'#dcfce7' },
+  download_media:  { label:'Media Downloads',         col:'#6b21a8', bg:'#f3e8ff' },
+  download_archive:{ label:'Archive Downloads',       col:'#374151', bg:'#f3f4f6' },
+  download_image:  { label:'Image File Downloads',    col:'#5b21b6', bg:'#ede9fe' },
+  download_other:  { label:'Other File Downloads',    col:'#374151', bg:'#f1f5f9' },
+  internal:        { label:'Internal Canvas Links',   col:'#0e7490', bg:'#cffafe' },
+  email:           { label:'Email Links',             col:'#92400e', bg:'#fef3c7' },
+  tel:             { label:'Phone Links',             col:'#064e3b', bg:'#d1fae5' },
+  anchor:          { label:'Anchor / Jump Links',     col:'#6b7280', bg:'#f9fafb' },
+  image_internal:  { label:'Embedded Images (local)', col:'#5b21b6', bg:'#ede9fe' },
+  image_external:  { label:'Embedded Images (ext.)',  col:'#7c3aed', bg:'#f5f3ff' },
+  iframe_youtube:  { label:'YouTube / Video Embeds',  col:'#b91c1c', bg:'#fee2e2' },
+  iframe_other:    { label:'iFrame Embeds',           col:'#075985', bg:'#e0f2fe' },
+  embed:           { label:'Other Embeds',            col:'#374151', bg:'#f1f5f9' },
+};
+
+const FILE_TYPE_INFO = {
+  page:    { label:'Course Pages',    col:'#1d4ed8', bg:'#dbeafe' },
+  image:   { label:'Images',          col:'#5b21b6', bg:'#ede9fe' },
+  pdf:     { label:'PDF Files',       col:'#9a3412', bg:'#ffedd5' },
+  office:  { label:'Office Documents',col:'#14532d', bg:'#dcfce7' },
+  media:   { label:'Media Files',     col:'#6b21a8', bg:'#f3e8ff' },
+  archive: { label:'Archive Files',   col:'#374151', bg:'#f1f5f9' },
+  xml:     { label:'XML / Data Files',col:'#0e7490', bg:'#cffafe' },
+  other:   { label:'Other Files',     col:'#6b7280', bg:'#f9fafb' },
+};
+
+// Patterns as plain strings to avoid regex lastIndex issues; recreated fresh each scan
+const BRAND_PATTERNS = [
+  { id:'mlftc',    label:'MLFTC',              pattern:'\\bMLFTC\\b',                                  flags:'g',  col:'#b91c1c', bg:'#fee2e2' },
+  { id:'mlfull',   label:'Mary Lou Fulton Teacher\u2026', pattern:'Mary Lou Fulton Teacher',           flags:'gi', col:'#d97706', bg:'#fef3c7' },
+  { id:'tc_plain', label:'Teachers College',   pattern:'\\bTeachers College\\b',                       flags:'gi', col:'#7c3aed', bg:'#ede9fe' },
+  { id:'tc_plur',  label:"Teachers\u2019 College", pattern:"\\bTeachers['\u2019\u2018]\\s*College\\b", flags:'gi', col:'#0e7490', bg:'#cffafe' },
+  { id:'tc_sing',  label:"Teacher\u2019s College", pattern:"\\bTeacher['\u2019\u2018]s\\s*College\\b", flags:'gi', col:'#16a34a', bg:'#dcfce7' },
+];
+
+// ── State ────────────────────────────────────────────────────────────────────
+let fileObj = null, scanData = null, canvasBaseUrl = '';
+let currentMainView = 'links';
+let currentLinkSubView = 'type';  // 'type' | 'module'
+
+// ── Utilities ────────────────────────────────────────────────────────────────
+function escHtml(s){ return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+function sleep(ms){ return new Promise(r=>setTimeout(r,ms)); }
+
+async function getFile(zip,name){
+  const f = zip.files[name] || Object.values(zip.files).find(f=>f.name.endsWith('/'+name)||f.name===name);
+  if(!f) return null;
+  return f.async('string');
+}
+
+function formatBytes(bytes){
+  if(!bytes||bytes===0) return '';
+  if(bytes<1024) return bytes+'B';
+  if(bytes<1024*1024) return (bytes/1024).toFixed(1)+'KB';
+  return (bytes/1024/1024).toFixed(1)+'MB';
+}
+
+function truncUrl(u,max=55){
+  if(!u||u.length<=max) return u;
+  return u.slice(0,max-3)+'…';
+}
+
+// ── Flagged-URL detection ─────────────────────────────────────────────────────
+// Returns true when a URL points to a domain/path that should be highlighted
+// as a likely broken or incorrect destination (education.asu.edu or the legacy
+// tconline course path on asu.edu).
+function isFlaggedUrl(href){
+  if(!href) return false;
+  const hl = href.toLowerCase();
+  return hl.includes('education.asu.edu') || hl.includes('asu.edu/courses/tconline');
+}
+
+// ── Link classification ───────────────────────────────────────────────────────
+function classifyHref(href, element){
+  if(!href) return 'internal';
+  const h = href.trim();
+  const hl = h.toLowerCase();
+  if(hl==='#'||hl===''&&element==='a') return 'anchor';
+  if(hl.startsWith('#')) return 'anchor';
+  if(hl.startsWith('mailto:')) return 'email';
+  if(hl.startsWith('tel:')) return 'tel';
+
+  // Embedded images always get image type
+  if(element==='img'){
+    return (hl.startsWith('http://')||hl.startsWith('https://')) ? 'image_external' : 'image_internal';
+  }
+
+  // iFrame
+  if(element==='iframe'){
+    if(hl.includes('youtube.com')||hl.includes('youtu.be')||hl.includes('vimeo.com')||hl.includes('player.vimeo')) return 'iframe_youtube';
+    return 'iframe_other';
+  }
+
+  // Embed/object
+  if(element==='embed'||element==='object') return 'embed';
+
+  // For <a> links: check extension
+  const cleanPath = hl.split('?')[0].split('#')[0];
+  const dotIdx = cleanPath.lastIndexOf('.');
+  const ext = dotIdx>=0 ? cleanPath.slice(dotIdx+1) : '';
+
+  if(ext==='pdf') return 'download_pdf';
+  if(['doc','docx','xls','xlsx','ppt','pptx','odt','ods','odp','rtf','csv'].includes(ext)) return 'download_office';
+  if(['mp4','mov','avi','webm','mp3','wav','ogg','m4a','m4v','flac','aac','wmv'].includes(ext)) return 'download_media';
+  if(['zip','rar','7z','tar','gz','bz2'].includes(ext)) return 'download_archive';
+  if(['jpg','jpeg','png','gif','svg','webp','bmp','ico'].includes(ext)) return 'download_image';
+
+  // Video platform links
+  if(hl.includes('youtube.com')||hl.includes('youtu.be')||hl.includes('vimeo.com')) return 'youtube';
+
+  // External — domain-specific buckets
+  if(hl.startsWith('http://')||hl.startsWith('https://')){
+    if(hl.includes('typeform.com')||hl.includes('videoask.com')) return 'ext_typeform';
+    if(hl.includes('google.com')||hl.includes('googleapis.com')||hl.includes('goo.gl')) return 'ext_google';
+    if(hl.includes('.asu.edu')||hl.includes('asu.edu')) return 'ext_asu';
+    if(hl.includes('d36d0xoi3o4xl7')) return 'ext_aws';
+    return 'ext_other';
+  }
+
+  // Internal (relative, $IMS-CC-FILEBASE$ already resolved, canvas-relative)
+  return 'internal';
+}
+
+function classifyFilePath(path){
+  const p = path.toLowerCase();
+  if(/\.(html?|htm)$/.test(p)) return 'page';
+  if(/\.(jpg|jpeg|png|gif|svg|webp|bmp|ico|tiff?)$/.test(p)) return 'image';
+  if(/\.pdf$/.test(p)) return 'pdf';
+  if(/\.(doc|docx|xls|xlsx|ppt|pptx|odt|ods|odp|rtf)$/.test(p)) return 'office';
+  if(/\.(mp4|mov|avi|webm|mp3|wav|ogg|m4a|m4v|flac|aac|wmv|wma)$/.test(p)) return 'media';
+  if(/\.(zip|rar|7z|tar|gz|bz2)$/.test(p)) return 'archive';
+  if(/\.xml$/.test(p)) return 'xml';
+  return 'other';
+}
+
+// ── Context extraction for branding flags ────────────────────────────────────
+function extractContext(text, matchIdx, matchLen, ctxChars=90){
+  const start = Math.max(0, matchIdx - ctxChars);
+  const end   = Math.min(text.length, matchIdx + matchLen + ctxChars);
+  const prefix = (start>0?'…':'')+escHtml(text.slice(start,matchIdx));
+  const match  = '<mark class="flag-highlight">'+escHtml(text.slice(matchIdx,matchIdx+matchLen))+'</mark>';
+  const suffix = escHtml(text.slice(matchIdx+matchLen,end))+(end<text.length?'…':'');
+  return prefix+match+suffix;
+}
+
+// ── File handling ─────────────────────────────────────────────────────────────
+const dropZone  = document.getElementById('drop-zone');
+const fileInput = document.getElementById('file-input');
+
+dropZone.addEventListener('dragover', e=>{ e.preventDefault(); dropZone.classList.add('drag'); });
+dropZone.addEventListener('dragleave', ()=>dropZone.classList.remove('drag'));
+dropZone.addEventListener('drop', e=>{ e.preventDefault(); dropZone.classList.remove('drag'); const f=e.dataTransfer.files[0]; if(f) handleFile(f); });
+fileInput.addEventListener('change', e=>{ const f=e.target.files[0]; if(f) handleFile(f); fileInput.value=''; });
+
+function handleFile(f){
+  if(!/\.(imscc|zip)$/i.test(f.name)){ showFileErrorModal(f.name); return; }
+  fileObj=f;
+  document.getElementById('file-name').textContent=f.name;
+  document.getElementById('file-size').textContent=(f.size/1024/1024).toFixed(2)+' MB';
+  document.getElementById('file-preview').style.display='block';
+}
+
+function setProgress(pct,label){
+  document.getElementById('progress-bar').style.width=pct+'%';
+  document.getElementById('progress-pct').textContent=pct+'%';
+  document.getElementById('progress-label').textContent=label;
+}
+
+function resetTool(){
+  fileObj=null; scanData=null; canvasBaseUrl='';
+  document.getElementById('upload-area').style.display='block';
+  document.getElementById('results').style.display='none';
+  document.getElementById('file-preview').style.display='none';
+  document.getElementById('progress-area').style.display='none';
+  document.getElementById('run-btn').disabled=false;
+  document.getElementById('jump-btn').style.display='none';
+  document.getElementById('canvas-url-input').value='';
+  fileInput.value='';
+}
+
+// ── Manifest parsing (same approach as accessibility checker) ──────────────
+function parseManifest(xmlDoc){
+  const pageMap={}, moduleOrder=[], pageOrder={}, resourceHrefs={}, resourceTypes={};
+  if(!xmlDoc||xmlDoc.querySelector('parsererror')) return {pageMap,moduleOrder,pageOrder,courseTitle:''};
+
+  xmlDoc.querySelectorAll('resource').forEach(r=>{
+    const id=r.getAttribute('identifier'); if(!id) return;
+    let href=r.getAttribute('href');
+    if(!href){ const fe=r.querySelector('file'); if(fe) href=fe.getAttribute('href'); }
+    if(href){ resourceHrefs[id]=href; resourceTypes[id]=r.getAttribute('type')||''; }
+  });
+
+  const org=xmlDoc.querySelector('organization');
+  if(org){
+    const moduleItems=Array.from(org.children).filter(el=>el.tagName==='item');
+    moduleItems.forEach(moduleItem=>{
+      const titleEl=Array.from(moduleItem.children).find(el=>el.tagName==='title');
+      const moduleName=titleEl?titleEl.textContent.trim():'Unnamed Module';
+      if(!moduleOrder.includes(moduleName)){ moduleOrder.push(moduleName); pageOrder[moduleName]=[]; }
+      Array.from(moduleItem.children).filter(el=>el.tagName==='item').forEach(pageItem=>{
+        const ref=pageItem.getAttribute('identifierref');
+        const pageTitleEl=Array.from(pageItem.children).find(el=>el.tagName==='title');
+        const pageTitle=pageTitleEl?pageTitleEl.textContent.trim():'';
+        if(ref&&resourceHrefs[ref]){
+          const path=resourceHrefs[ref];
+          const isDiscussion=(resourceTypes[ref]||'').includes('imsdt');
+          pageMap[path]={moduleName,pageTitle,isDiscussion,published:true};
+          pageOrder[moduleName].push(path);
+        }
+      });
+    });
+  }
+
+  let courseTitle='';
+  const orgEl=xmlDoc.querySelector('organization');
+  if(orgEl){ const t=orgEl.querySelector(':scope > title'); if(t) courseTitle=t.textContent.trim(); }
+  if(!courseTitle){ const t=xmlDoc.querySelector('manifest > metadata title,manifest title'); if(t) courseTitle=t.textContent.trim(); }
+  return {pageMap,moduleOrder,pageOrder,courseTitle};
+}
+
+async function extractPages(zip, pageMap){
+  const pages=[]; const map=pageMap||{}; const manifestPresent=Object.keys(map).length>0;
+  const xmlParser=new DOMParser();
+
+  // HTML pages
+  const htmlFiles=Object.keys(zip.files).filter(k=>/\.html?$/i.test(k));
+  for(const key of htmlFiles){
+    try{
+      const rawContent=await zip.files[key].async('string');
+      const content=rawContent.replace(/\$IMS-CC-FILEBASE\$/g,'web_resources');
+      const parts=key.split('/'); const fileName=parts[parts.length-1].replace(/\.html?$/i,'');
+      const entry=map[key];
+      pages.push({ path:key, name:entry?(entry.pageTitle||fileName):fileName, content, module:entry?entry.moduleName:(manifestPresent?'Not in a module':inferModule(key)), type:'page' });
+    }catch(e){}
+  }
+
+  // Discussion topics (imsdt XML)
+  const discEntries=Object.entries(map).filter(([,v])=>v.isDiscussion);
+  for(const [path,entry] of discEntries){
+    try{
+      const zf=zip.files[path]||Object.values(zip.files).find(f=>f.name===path||f.name.endsWith('/'+path));
+      if(!zf) continue;
+      const rawXml=await zf.async('string');
+      const xDoc=xmlParser.parseFromString(rawXml,'text/xml');
+      if(xDoc.querySelector('parsererror')) continue;
+      const textEl=xDoc.querySelector('text'); if(!textEl) continue;
+      const encodedHtml=textEl.textContent||'';
+      const resolved=encodedHtml.replace(/\$IMS-CC-FILEBASE\$/g,'web_resources');
+      const content=`<html><head><title>${entry.pageTitle||''}</title></head><body>${resolved}</body></html>`;
+      pages.push({ path, name:entry.pageTitle||path.split('/').pop().replace(/\.xml$/i,''), content, module:entry.moduleName, type:'discussion' });
+    }catch(e){}
+  }
+  return pages;
+}
+
+function inferModule(path){ const p=path.split('/'); return p.length>1?p[0]:'Root'; }
+
+// ── Canvas page URL builder ────────────────────────────────────────────────────
+// Constructs a direct link to a Canvas page from the base course URL + file path.
+function pageUrl(pagePath, pageType){
+  if(!canvasBaseUrl) return '';
+  try{
+    const base=canvasBaseUrl.replace(/\/+$/,'').replace(/\/pages.*$/,'').replace(/\/discussion_topics.*$/,'');
+    if(pageType==='discussion') return `${base}/discussion_topics`;
+    const parts=pagePath.split('/');
+    const slug=parts[parts.length-1].replace(/\.html?$/i,'');
+    return `${base}/pages/${encodeURIComponent(slug)}`;
+  }catch(e){ return ''; }
+}
+
+// ── Core scan ─────────────────────────────────────────────────────────────────
+async function performScan(zip, pages){
+  const links=[]; const brandingFlags=[];
+  const parser=new DOMParser();
+
+  for(let i=0;i<pages.length;i++){
+    const page=pages[i];
+    const doc=parser.parseFromString(page.content,'text/html');
+    const pageName=page.name; const moduleName=page.module||'Unknown Module'; const pagePath=page.path; const pageType=page.type||'page';
+
+    // Hyperlinks
+    doc.querySelectorAll('a[href]').forEach(el=>{
+      const href=(el.getAttribute('href')||'').trim(); if(!href) return;
+      const resolved=href.replace(/\$IMS-CC-FILEBASE\$/g,'web_resources');
+      const text=el.textContent.trim()||'[no text]';
+      links.push({ href, resolvedHref:resolved, text, type:classifyHref(resolved,'a'), element:'a', pageName, moduleName, pagePath, pageType });
+    });
+
+    // Images
+    doc.querySelectorAll('img[src]').forEach(el=>{
+      const src=(el.getAttribute('src')||'').trim(); if(!src||src.startsWith('data:')) return;
+      const resolved=src.replace(/\$IMS-CC-FILEBASE\$/g,'web_resources');
+      const alt=el.getAttribute('alt')||'[no alt]';
+      links.push({ href:src, resolvedHref:resolved, text:alt, type:classifyHref(resolved,'img'), element:'img', pageName, moduleName, pagePath, pageType });
+    });
+
+    // iFrames
+    doc.querySelectorAll('iframe[src]').forEach(el=>{
+      const src=(el.getAttribute('src')||'').trim(); if(!src) return;
+      const title=el.getAttribute('title')||el.getAttribute('name')||'[iframe]';
+      links.push({ href:src, resolvedHref:src, text:title, type:classifyHref(src,'iframe'), element:'iframe', pageName, moduleName, pagePath, pageType });
+    });
+
+    // Embeds and objects
+    doc.querySelectorAll('embed[src],object[data]').forEach(el=>{
+      const src=(el.getAttribute('src')||el.getAttribute('data')||'').trim(); if(!src) return;
+      links.push({ href:src, resolvedHref:src, text:el.getAttribute('type')||'[embed]', type:'embed', element:el.tagName.toLowerCase(), pageName, moduleName, pagePath, pageType });
+    });
+
+    // Branding flag scan
+    const pageTitle=doc.title||page.name||'';
+    const bodyText=doc.body?doc.body.textContent:'';
+    const fullText=pageTitle+'\n'+bodyText;
+
+    BRAND_PATTERNS.forEach(bp=>{
+      const rx=new RegExp(bp.pattern,bp.flags);
+      let m;
+      while((m=rx.exec(fullText))!==null){
+        brandingFlags.push({ pageName, moduleName, pagePath, pageType, patternId:bp.id, patternLabel:bp.label, matchedText:m[0], context:extractContext(fullText,m.index,m[0].length) });
+        if(!bp.flags.includes('g')) break; // safety
+      }
+    });
+
+    setProgress(30+Math.round(55*(i+1)/pages.length), `Scanning page ${i+1} of ${pages.length}: ${pageName.slice(0,40)}`);
+    await sleep(0);
+  }
+
+  // Enumerate zip files
+  const courseFiles=[];
+  const SKIP_DIRS=['__MACOSX'];
+  const SKIP_FILES=['.DS_Store','imsmanifest.xml'];
+  const SKIP_PREFIXES=['course_settings/'];
+
+  for(const [path, file] of Object.entries(zip.files)){
+    if(file.dir) continue;
+    if(SKIP_FILES.includes(path.split('/').pop())) continue;
+    if(SKIP_DIRS.some(d=>path.startsWith(d+'/'))) continue;
+    if(SKIP_PREFIXES.some(p=>path.startsWith(p))) continue;
+    const name=path.split('/').pop();
+    const type=classifyFilePath(path);
+    // Attempt to get size from JSZip internal data
+    let size=0;
+    try{ const d=file._data; if(d&&d.uncompressedSize) size=d.uncompressedSize; }catch(e){}
+    courseFiles.push({ path, name, type, size });
+  }
+
+  return { links, brandingFlags, courseFiles };
+}
+
+// ── Main runner ────────────────────────────────────────────────────────────────
+async function runScan(){
+  if(!fileObj) return;
+  canvasBaseUrl=(document.getElementById('canvas-url-input').value||'').trim();
+  document.getElementById('run-btn').disabled=true;
+  document.getElementById('progress-area').style.display='block';
+  setProgress(5,'Reading zip file…'); await sleep(150);
+
+  try{
+    const zip=await JSZip.loadAsync(fileObj);
+    setProgress(10,'Validating course structure…'); await sleep(150);
+
+    const hasManifest=!!Object.keys(zip.files).find(k=>k==='imsmanifest.xml'||k.endsWith('/imsmanifest.xml'));
+    const hasHtml=!!Object.keys(zip.files).find(k=>/\.html?$/i.test(k));
+    if(!hasManifest&&!hasHtml){ showNotCanvasModal(); resetTool(); return; }
+
+    setProgress(15,'Parsing course manifest…'); await sleep(150);
+    const manifest=await getFile(zip,'imsmanifest.xml');
+    const parser=new DOMParser();
+    const xmlDoc=manifest?parser.parseFromString(manifest,'text/xml'):null;
+    const {pageMap,moduleOrder,pageOrder,courseTitle:manifestTitle}=parseManifest(xmlDoc);
+
+    let courseTitle=manifestTitle||'';
+    const csXml=await getFile(zip,'course_settings/course_settings.xml');
+    if(csXml){
+      const csDoc=parser.parseFromString(csXml,'text/xml');
+      const nameEl=csDoc.querySelector('title,name');
+      if(nameEl&&nameEl.textContent.trim()) courseTitle=nameEl.textContent.trim();
+    }
+    if(!courseTitle&&fileObj) courseTitle=fileObj.name.replace(/\.(?:imscc|zip)$/i,'');
+
+    setProgress(20,'Extracting pages…'); await sleep(150);
+    const pages=await extractPages(zip,pageMap);
+    setProgress(30,'Scanning content…'); await sleep(150);
+
+    const {links,brandingFlags,courseFiles}=await performScan(zip,pages);
+    setProgress(90,'Building report…'); await sleep(200);
+
+    // Build module order from manifest, fallback to alpha sort
+    const orderedModules=moduleOrder.length?moduleOrder:
+      [...new Set(pages.map(p=>p.module))].sort();
+
+    scanData={ courseTitle, links, brandingFlags, courseFiles, pages, orderedModules, moduleOrder, pageOrder };
+
+    setProgress(100,'Done!'); await sleep(350);
+
+    renderResults();
+
+    document.getElementById('upload-area').style.display='none';
+    document.getElementById('results').style.display='block';
+    document.getElementById('jump-btn').style.display='flex';
+    window.scrollTo({top:0,behavior:'instant'});
+
+  }catch(err){
+    showNotCanvasModal(err.message);
+    resetTool();
+  }
+}
+
+// ── Render helpers ─────────────────────────────────────────────────────────────
+function typeBadge(typeId, info){
+  const t=info||LINK_TYPE_INFO[typeId]||{label:typeId,col:'#6b7280',bg:'#f3f4f6'};
+  return `<span class="type-badge" style="color:${t.col};background:${t.bg}">${escHtml(t.label)}</span>`;
+}
+
+function countBadge(n, col, bg){
+  return `<span class="count-badge" style="color:${col||'#374151'};background:${bg||'#f3f4f6'}">${n}</span>`;
+}
+
+function toggleAccordion(id){
+  const body=document.getElementById('body-'+id);
+  const chev=document.getElementById('chev-'+id);
+  if(!body) return;
+  const hidden=body.style.display==='none'||body.style.display==='';
+  body.style.display=hidden?'block':'none';
+  if(chev) chev.classList.toggle('open',!hidden);
+}
+
+// ── Render: main ───────────────────────────────────────────────────────────────
+function renderResults(){
+  if(!scanData) return;
+
+  // Course title
+  const tb=document.getElementById('course-title-bar');
+  const tt=document.getElementById('course-title-text');
+  if(scanData.courseTitle){ tt.textContent=scanData.courseTitle; tb.style.display='flex'; }
+  else tb.style.display='none';
+
+  // Summary cards
+  const totalLinks=scanData.links.length;
+  const extCount=scanData.links.filter(l=>['ext_typeform','ext_google','ext_asu','ext_aws','ext_other'].includes(l.type)).length;
+  const embCount=scanData.links.filter(l=>['image_internal','image_external','iframe_youtube','iframe_other','embed'].includes(l.type)).length;
+  document.getElementById('card-links').textContent=totalLinks;
+  document.getElementById('card-links-sub').textContent=`${extCount} external · ${embCount} embeds`;
+
+  const totalFiles=scanData.courseFiles.length;
+  const filesByType={};
+  scanData.courseFiles.forEach(f=>{ filesByType[f.type]=(filesByType[f.type]||0)+1; });
+  document.getElementById('card-files').textContent=totalFiles;
+  const filesSub=Object.entries(filesByType).map(([t,n])=>`${n} ${FILE_TYPE_INFO[t]?FILE_TYPE_INFO[t].label.toLowerCase():t}`).join(' · ');
+  document.getElementById('card-files-sub').textContent=filesSub||'0 files';
+
+  const totalFlags=scanData.brandingFlags.length;
+  const cardBranding=document.getElementById('card-branding');
+  cardBranding.textContent=totalFlags;
+  cardBranding.className='num '+(totalFlags>0?'num-red':'num-green');
+  const flaggedPages=totalFlags?[...new Set(scanData.brandingFlags.map(f=>f.pageName))].length:0;
+  document.getElementById('card-branding-sub').textContent=totalFlags>0?`across ${flaggedPages} page(s)`:'No flags found ✓';
+
+  renderCurrentView();
+}
+
+function renderCurrentView(){
+  // Update active tab buttons
+  ['links','files','branding'].forEach(v=>{
+    document.getElementById('vb-'+v).classList.toggle('active',v===currentMainView);
+  });
+  const body=document.getElementById('results-body');
+  body.innerHTML='';
+  if(currentMainView==='links') renderLinksView(body);
+  else if(currentMainView==='files') renderFilesView(body);
+  else renderBrandingView(body);
+}
+
+function setMainView(v){
+  currentMainView=v;
+  renderCurrentView();
+}
+
+// ── Links view ─────────────────────────────────────────────────────────────────
+function renderLinksView(body){
+  // Sub-toggle
+  const wrap=document.createElement('div');
+  wrap.className='sub-toggle-wrap';
+  wrap.innerHTML=`<span style="font-size:12px;color:var(--c-ink-ghost);font-weight:500">Sort by:</span>
+    <div class="sub-toggle">
+      <button class="sub-btn${currentLinkSubView==='type'?' active':''}" onclick="setLinkSubView('type')">Type</button>
+      <button class="sub-btn${currentLinkSubView==='module'?' active':''}" onclick="setLinkSubView('module')">Module</button>
+    </div>`;
+  body.appendChild(wrap);
+
+  if(currentLinkSubView==='type') renderByType(body);
+  else renderByModule(body);
+}
+
+function setLinkSubView(v){
+  currentLinkSubView=v;
+  const body=document.getElementById('results-body');
+  body.innerHTML='';
+  renderLinksView(body);
+}
+
+function renderByType(body){
+  if(!scanData.links.length){
+    body.innerHTML+='<div class="empty-state"><span class="empty-icon">🔗</span>No links or embeds found in this course.</div>';
+    return;
+  }
+
+  // Group by type
+  const byType={};
+  scanData.links.forEach(l=>{ if(!byType[l.type]) byType[l.type]=[]; byType[l.type].push(l); });
+
+  // Sort types: hyperlinks first, then embeds
+  const typeOrder=['ext_typeform','ext_google','ext_asu','ext_aws','ext_other','youtube','download_pdf','download_office','download_media','download_archive','download_image','download_other','internal','email','tel','anchor','image_internal','image_external','iframe_youtube','iframe_other','embed'];
+  const sortedTypes=typeOrder.filter(t=>byType[t]).concat(Object.keys(byType).filter(t=>!typeOrder.includes(t)));
+
+  // Separate hyperlinks vs embedded resources
+  const hyperlinkTypes=['ext_typeform','ext_google','ext_asu','ext_aws','ext_other','youtube','download_pdf','download_office','download_media','download_archive','download_image','download_other','internal','email','tel','anchor'];
+  const embedTypes=['image_internal','image_external','iframe_youtube','iframe_other','embed'];
+
+  const hyperlinkSorted=sortedTypes.filter(t=>hyperlinkTypes.includes(t));
+  const embedSorted=sortedTypes.filter(t=>embedTypes.includes(t));
+  const otherSorted=sortedTypes.filter(t=>!hyperlinkTypes.includes(t)&&!embedTypes.includes(t));
+
+  function renderTypeGroup(types, heading){
+    if(!types.length) return;
+    const h=document.createElement('div'); h.className='category-heading'; h.textContent=heading;
+    body.appendChild(h);
+    types.forEach(typeId=>{
+      const items=byType[typeId]; const info=LINK_TYPE_INFO[typeId]||{label:typeId,col:'#6b7280',bg:'#f3f4f6'};
+      const uid='type-'+typeId.replace(/[^a-z0-9]/g,'_');
+      const block=document.createElement('div'); block.className='module-block';
+      block.innerHTML=`
+        <div class="module-hdr" onclick="toggleAccordion('${uid}')">
+          <div class="module-name">
+            <span class="type-badge" style="color:${info.col};background:${info.bg}">${escHtml(info.label)}</span>
+            <span class="module-count">${items.length} instance${items.length!==1?'s':''}</span>
+          </div>
+          <span class="chevron open" id="chev-${uid}">▼</span>
+        </div>
+        <div class="module-body" id="body-${uid}" style="display:none">
+          ${items.map(l=>renderLinkRow(l,true)).join('')}
+        </div>`;
+      body.appendChild(block);
+    });
+  }
+
+  renderTypeGroup(hyperlinkSorted,'Hyperlinks');
+  renderTypeGroup(embedSorted,'Embedded Resources');
+  if(otherSorted.length) renderTypeGroup(otherSorted,'Other');
+}
+
+function renderLinkRow(l, showSource){
+  const href=l.resolvedHref||l.href;
+  const flagged=isFlaggedUrl(href);
+
+  // URL element — full text, wraps instead of truncating
+  const urlStyle='color:var(--c-accent);text-decoration:none;font-size:11.5px;font-family:var(--font-mono);word-break:break-all;white-space:normal;line-height:1.5';
+  const urlStyleMuted='font-size:11.5px;font-family:var(--font-mono);color:var(--c-ink-ghost);word-break:break-all;white-space:normal;line-height:1.5';
+  const linkEl=href&&(href.startsWith('http')||href.startsWith('mailto'))
+    ?`<a href="${escHtml(href)}" target="_blank" rel="noopener" style="${urlStyle}">${escHtml(href)}</a>`
+    :`<span style="${urlStyleMuted}">${escHtml(href)}</span>`;
+
+  // Red flag badge shown directly under the URL
+  const flagBadge=flagged
+    ?`<div style="margin-top:4px;display:inline-flex;align-items:center;gap:4px;font-size:11px;font-weight:600;color:#991b1b;background:#fee2e2;border:1px solid rgba(185,28,28,.25);border-radius:100px;padding:2px 8px;line-height:1">
+        <svg width="10" height="10" viewBox="0 0 10 10" fill="none"><path d="M5 1.5v4M5 7.5v.5" stroke="#991b1b" stroke-width="1.4" stroke-linecap="round"/><path d="M1.5 9h7L5 1 1.5 9z" stroke="#991b1b" stroke-width="1.1" stroke-linejoin="round"/></svg>
+        Flagged URL
+      </div>`
+    :'';
+
+  // Row background tint when flagged
+  const rowStyle=flagged
+    ?'style="background:#fff5f5;border-left:2px solid #fca5a5;padding-left:6px;margin-left:-6px;border-radius:0 0 0 var(--r-sm)"'
+    :'';
+
+  let sourceHtml='';
+  if(showSource){
+    const canvasUrl=pageUrl(l.pagePath, l.pageType);
+    const openBtn=canvasUrl
+      ?`<a href="${escHtml(canvasUrl)}" target="_blank" rel="noopener" title="Open in Canvas" onclick="event.stopPropagation()" style="display:inline-flex;align-items:center;gap:3px;font-size:10.5px;font-weight:500;color:var(--c-ink-soft);text-decoration:none;padding:1px 6px;border-radius:var(--r-sm);border:1px solid var(--c-border-strong);background:white;flex-shrink:0;transition:background .15s,color .15s,border-color .15s" onmouseover="this.style.background='#ecfeff';this.style.color='var(--c-accent)';this.style.borderColor='var(--c-accent)'" onmouseout="this.style.background='white';this.style.color='var(--c-ink-soft)';this.style.borderColor='var(--c-border-strong)'"><svg width="9" height="9" viewBox="0 0 10 10" fill="none"><path d="M1.5 8.5l7-7M8.5 1.5H4M8.5 1.5v4.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>Open</a>`
+      :'';
+    sourceHtml=`<div style="text-align:right;min-width:0;flex-shrink:0;display:flex;flex-direction:column;align-items:flex-end;gap:3px">
+      <div class="link-source" style="max-width:180px" title="${escHtml(l.moduleName+' › '+l.pageName)}">${escHtml(l.moduleName)}</div>
+      <div style="display:flex;align-items:center;gap:5px;flex-wrap:nowrap">
+        <div class="link-source" style="color:var(--c-ink-muted);font-style:italic;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:120px" title="${escHtml(l.pageName)}">${escHtml(l.pageName)}</div>
+        ${openBtn}
+      </div>
+    </div>`;
+  }
+
+  return `<div class="link-row" ${rowStyle}>
+    <div style="padding-top:2px;flex-shrink:0">${typeBadge(l.element,{label:l.element,col:'#9ca3af',bg:'#f9fafb'})}</div>
+    <div class="link-main">
+      <div class="link-text" title="${escHtml(l.text)}">${escHtml(l.text)}</div>
+      <div>${linkEl}</div>
+      ${flagBadge}
+    </div>
+    ${sourceHtml}
+  </div>`;
+}
+
+function renderByModule(body){
+  if(!scanData.links.length){
+    body.innerHTML+='<div class="empty-state"><span class="empty-icon">🔗</span>No links or embeds found in this course.</div>';
+    return;
+  }
+
+  // ── 1. Group links by module → page ────────────────────────────────────────
+  const byModulePage={};
+  scanData.links.forEach(l=>{
+    const mod=l.moduleName||'Unknown Module';
+    const key=l.pagePath||l.pageName;
+    if(!byModulePage[mod]) byModulePage[mod]={};
+    if(!byModulePage[mod][key]) byModulePage[mod][key]={ pageName:l.pageName, pagePath:l.pagePath||'', pageType:l.pageType||'page', links:[] };
+    byModulePage[mod][key].links.push(l);
+  });
+
+  // ── 2. Sort modules by manifest order (unknown modules go last) ─────────────
+  const modOrder=[
+    ...scanData.orderedModules.filter(m=>byModulePage[m]),
+    ...Object.keys(byModulePage).filter(m=>!scanData.orderedModules.includes(m))
+  ];
+
+  modOrder.forEach(mod=>{
+    if(!byModulePage[mod]) return;
+    const pageMap=byModulePage[mod];
+
+    // ── 3. Sort pages within module by manifest pageOrder ───────────────────
+    // scanData.pageOrder[mod] is the array of page *paths* in manifest sequence,
+    // exactly matching the original file's sortedModulePages() logic.
+    const manifestPageOrder=(scanData.pageOrder&&scanData.pageOrder[mod])||[];
+    const sortedPageKeys=Object.keys(pageMap).sort((a,b)=>{
+      const ai=manifestPageOrder.indexOf(a);
+      const bi=manifestPageOrder.indexOf(b);
+      if(ai===-1&&bi===-1) return pageMap[a].pageName.localeCompare(pageMap[b].pageName);
+      if(ai===-1) return 1;
+      if(bi===-1) return -1;
+      return ai-bi;
+    });
+
+    const totalLinks=sortedPageKeys.reduce((s,k)=>s+pageMap[k].links.length,0);
+    const flaggedCount=sortedPageKeys.reduce((s,k)=>s+pageMap[k].links.filter(l=>isFlaggedUrl(l.resolvedHref||l.href)).length,0);
+    const flagPill=flaggedCount
+      ?`<span style="font-size:11px;font-weight:600;color:#991b1b;background:#fee2e2;border:1px solid rgba(185,28,28,.2);border-radius:100px;padding:1px 7px">${flaggedCount} flagged</span>`
+      :'';
+
+    const uid='mod-lnk-'+mod.replace(/[^a-z0-9]/gi,'_').toLowerCase();
+
+    // ── 4. Build page sections inside module ────────────────────────────────
+    const pagesHtml=sortedPageKeys.map(k=>{
+      const pg=pageMap[k];
+      const canvasUrl=pageUrl(pg.pagePath,pg.pageType);
+      const openBtn=canvasUrl
+        ?`<a href="${escHtml(canvasUrl)}" target="_blank" rel="noopener" title="Open in Canvas" onclick="event.stopPropagation()" style="display:inline-flex;align-items:center;gap:3px;font-size:10.5px;font-weight:500;color:var(--c-ink-soft);text-decoration:none;padding:1px 6px;border-radius:var(--r-sm);border:1px solid var(--c-border-strong);background:white;flex-shrink:0;transition:background .15s,color .15s,border-color .15s" onmouseover="this.style.background='#ecfeff';this.style.color='var(--c-accent)';this.style.borderColor='var(--c-accent)'" onmouseout="this.style.background='white';this.style.color='var(--c-ink-soft)';this.style.borderColor='var(--c-border-strong)'"><svg width="9" height="9" viewBox="0 0 10 10" fill="none"><path d="M1.5 8.5l7-7M8.5 1.5H4M8.5 1.5v4.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>Open</a>`
+        :'';
+      const pageFlagged=pg.links.filter(l=>isFlaggedUrl(l.resolvedHref||l.href)).length;
+      const pageFlagPill=pageFlagged
+        ?`<span style="font-size:10px;font-weight:600;color:#991b1b;background:#fee2e2;border:1px solid rgba(185,28,28,.2);border-radius:100px;padding:0 6px">${pageFlagged} flagged</span>`
+        :'';
+
+      return `<div style="margin-bottom:.35rem">
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding:.35rem .6rem;background:var(--c-surface-2);border-radius:var(--r-sm);border:1px solid var(--c-border);margin-bottom:2px">
+          <span style="font-size:12.5px;font-weight:600;color:var(--c-ink);letter-spacing:-.1px">${escHtml(pg.pageName)}</span>
+          <div style="display:flex;align-items:center;gap:5px;flex-shrink:0">
+            <span style="font-size:11px;color:var(--c-ink-ghost)">${pg.links.length} link${pg.links.length!==1?'s':''}</span>
+            ${pageFlagPill}
+            ${openBtn}
+          </div>
+        </div>
+        ${pg.links.map(l=>renderLinkRow(l,false)).join('')}
+      </div>`;
+    }).join('');
+
+    const block=document.createElement('div'); block.className='module-block';
+    block.innerHTML=`
+      <div class="module-hdr" onclick="toggleAccordion('${uid}')">
+        <div class="module-name">
+          <h3>${escHtml(mod)}</h3>
+          <span class="module-count">${sortedPageKeys.length} page${sortedPageKeys.length!==1?'s':''} · ${totalLinks} link${totalLinks!==1?'s':''}</span>
+          ${flagPill}
+        </div>
+        <span class="chevron open" id="chev-${uid}">▼</span>
+      </div>
+      <div class="module-body" id="body-${uid}" style="display:none">
+        ${pagesHtml}
+      </div>`;
+    body.appendChild(block);
+  });
+}
+
+// ── Files view ─────────────────────────────────────────────────────────────────
+function renderFilesView(body){
+  if(!scanData.courseFiles.length){
+    body.innerHTML='<div class="empty-state"><span class="empty-icon">📁</span>No course files found.</div>';
+    return;
+  }
+
+  const byType={};
+  scanData.courseFiles.forEach(f=>{ if(!byType[f.type]) byType[f.type]=[]; byType[f.type].push(f); });
+
+  const typeOrder=['page','image','pdf','office','media','archive','xml','other'];
+  const sorted=typeOrder.filter(t=>byType[t]).concat(Object.keys(byType).filter(t=>!typeOrder.includes(t)));
+
+  sorted.forEach(typeId=>{
+    const files=byType[typeId]; const info=FILE_TYPE_INFO[typeId]||{label:typeId,col:'#6b7280',bg:'#f3f4f6'};
+    const uid='ft-'+typeId;
+    const block=document.createElement('div'); block.className='module-block';
+    block.innerHTML=`
+      <div class="module-hdr" onclick="toggleAccordion('${uid}')">
+        <div class="module-name">
+          <span class="type-badge" style="color:${info.col};background:${info.bg}">${escHtml(info.label)}</span>
+          <span class="module-count">${files.length} file${files.length!==1?'s':''}</span>
+        </div>
+        <span class="chevron open" id="chev-${uid}">▼</span>
+      </div>
+      <div class="module-body" id="body-${uid}" style="display:none">
+        ${files.sort((a,b)=>a.name.localeCompare(b.name)).map(f=>`
+          <div class="file-row">
+            <div style="flex:1;min-width:0">
+              <div class="file-name" title="${escHtml(f.path)}">${escHtml(f.name)}</div>
+              <div class="file-path">${escHtml(f.path)}</div>
+            </div>
+            <div class="file-size">${f.size?formatBytes(f.size):''}</div>
+          </div>`).join('')}
+      </div>`;
+    body.appendChild(block);
+  });
+}
+
+// ── Branding flags view ────────────────────────────────────────────────────────
+function renderBrandingView(body){
+  // Pattern summary strip
+  const patternCounts={};
+  scanData.brandingFlags.forEach(f=>{ patternCounts[f.patternId]=(patternCounts[f.patternId]||0)+1; });
+
+  if(!scanData.brandingFlags.length){
+    const el=document.createElement('div');
+    el.innerHTML=`<div style="text-align:center;padding:3rem 2rem;background:var(--c-pass-bg);border:1px solid rgba(17,129,58,.15);border-radius:var(--r-xl);margin-top:.5rem">
+      <div style="font-size:2.5rem;margin-bottom:.75rem">✓</div>
+      <div style="font-size:17px;font-weight:600;color:var(--c-pass);margin-bottom:.4rem">No branding flags found</div>
+      <div style="font-size:14px;color:#3f6c4a">None of the flagged phrases were detected in this course's text content.</div>
+      <div style="display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin-top:1rem">
+        ${BRAND_PATTERNS.map(bp=>`<span class="type-badge" style="color:${bp.col};background:${bp.bg}">${escHtml(bp.label)}</span>`).join('')}
+      </div>
+    </div>`;
+    body.appendChild(el);
+    return;
+  }
+
+  // Pattern count summary
+  const summaryEl=document.createElement('div');
+  summaryEl.style.cssText='display:flex;flex-wrap:wrap;gap:8px;margin-bottom:1.1rem;padding:.75rem 1rem;background:white;border:1px solid var(--c-border);border-radius:var(--r-lg);align-items:center;box-shadow:var(--shadow-xs)';
+  summaryEl.innerHTML='<span style="font-size:12px;font-weight:600;color:var(--c-ink-muted);text-transform:uppercase;letter-spacing:.05em;margin-right:4px">Patterns found:</span>'+
+    BRAND_PATTERNS.filter(bp=>patternCounts[bp.id]).map(bp=>`<span class="type-badge" style="color:${bp.col};background:${bp.bg}">${escHtml(bp.label)} <strong>(${patternCounts[bp.id]})</strong></span>`).join('');
+  body.appendChild(summaryEl);
+
+  // Group by page
+  const byPage={};
+  scanData.brandingFlags.forEach(f=>{
+    const key=f.pagePath||f.pageName;
+    if(!byPage[key]) byPage[key]={ pageName:f.pageName, moduleName:f.moduleName, flags:[] };
+    byPage[key].flags.push(f);
+  });
+
+  // Sort by module order
+  const getModuleIndex=mod=>{ const idx=scanData.orderedModules.indexOf(mod); return idx>=0?idx:999; };
+  const sortedKeys=Object.keys(byPage).sort((a,b)=>{
+    const modCmp=getModuleIndex(byPage[a].moduleName)-getModuleIndex(byPage[b].moduleName);
+    return modCmp!==0?modCmp:byPage[a].pageName.localeCompare(byPage[b].pageName);
+  });
+
+  // Group pages by module
+  const byModule={};
+  sortedKeys.forEach(k=>{ const mod=byPage[k].moduleName; if(!byModule[mod]) byModule[mod]=[]; byModule[mod].push(k); });
+
+  const modOrder=[...scanData.orderedModules,...Object.keys(byModule).filter(m=>!scanData.orderedModules.includes(m))];
+
+  modOrder.forEach(mod=>{
+    if(!byModule[mod]) return;
+    const pageKeys=byModule[mod];
+    const totalFlags=pageKeys.reduce((s,k)=>s+byPage[k].flags.length,0);
+    const uid='bmod-'+mod.replace(/[^a-z0-9]/gi,'_').toLowerCase();
+
+    const block=document.createElement('div'); block.className='module-block';
+    block.innerHTML=`
+      <div class="module-hdr" onclick="toggleAccordion('${uid}')">
+        <div class="module-name">
+          <h3>${escHtml(mod)}</h3>
+          <span class="module-count">${totalFlags} flag${totalFlags!==1?'s':''} across ${pageKeys.length} page${pageKeys.length!==1?'s':''}</span>
+        </div>
+        <span class="chevron open" id="chev-${uid}">▼</span>
+      </div>
+      <div class="module-body" id="body-${uid}" style="display:none">
+        ${pageKeys.map(k=>{
+          const pg=byPage[k];
+          const pid='bpg-'+k.replace(/[^a-z0-9]/gi,'_').toLowerCase().slice(0,30);
+          const canvasUrl=pageUrl(k, pg.flags[0]?pg.flags[0].pageType:'page');
+          const openBtn=canvasUrl?`<a href="${escHtml(canvasUrl)}" target="_blank" rel="noopener" title="Open in Canvas" onclick="event.stopPropagation()" style="display:inline-flex;align-items:center;gap:3px;font-size:11px;font-weight:500;color:var(--c-ink-soft);text-decoration:none;padding:2px 7px;border-radius:var(--r-sm);border:1px solid var(--c-border-strong);background:white;flex-shrink:0;transition:background .15s,color .15s,border-color .15s" onmouseover="this.style.background='#ecfeff';this.style.color='var(--c-accent)';this.style.borderColor='var(--c-accent)'" onmouseout="this.style.background='white';this.style.color='var(--c-ink-soft)';this.style.borderColor='var(--c-border-strong)'"><svg width="9" height="9" viewBox="0 0 10 10" fill="none"><path d="M1.5 8.5l7-7M8.5 1.5H4M8.5 1.5v4.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>Open</a>`:'';
+          return `<div class="page-block">
+            <div class="page-hdr" onclick="toggleAccordion('${pid}')">
+              <h4>${escHtml(pg.pageName)}</h4>
+              <div style="display:flex;align-items:center;gap:5px">
+                <span class="count-badge" style="color:#b91c1c;background:#fee2e2">${pg.flags.length} flag${pg.flags.length!==1?'s':''}</span>
+                ${openBtn}
+                <span class="chevron open" id="chev-${pid}" style="font-size:9px">▼</span>
+              </div>
+            </div>
+            <div class="page-body" id="body-${pid}" style="display:none">
+              ${pg.flags.map(f=>{
+                const bp=BRAND_PATTERNS.find(p=>p.id===f.patternId)||{label:f.patternId,col:'#6b7280',bg:'#f3f4f6'};
+                return `<div class="flag-row">
+                  <div class="flag-header">
+                    <span class="type-badge" style="color:${bp.col};background:${bp.bg}">${escHtml(bp.label)}</span>
+                    <span style="font-size:12px;color:var(--c-ink-ghost)">matched: <code style="font-family:var(--font-mono)">${escHtml(f.matchedText)}</code></span>
+                  </div>
+                  <div class="flag-context">${f.context}</div>
+                </div>`;
+              }).join('')}
+            </div>
+          </div>`;
+        }).join('')}
+      </div>`;
+    body.appendChild(block);
+  });
+}
+
+// ── CSV export ─────────────────────────────────────────────────────────────────
+function downloadCSV(){
+  if(!scanData){ alert('No scan data available. Please run a scan first.'); return; }
+
+  const csvRows=[];
+  const esc=v=>'"'+String(v||'').replace(/"/g,'""')+'"';
+
+  // Sheet 1: Links & Embeds
+  csvRows.push('LINKS AND EMBEDS');
+  csvRows.push(['Module','Page','Canvas Page URL','Element','Type','Flagged URL','Link Text','URL / Source'].map(esc).join(','));
+  scanData.links.forEach(l=>{
+    const info=LINK_TYPE_INFO[l.type]||{label:l.type};
+    const cpUrl=pageUrl(l.pagePath,l.pageType);
+    const flagged=isFlaggedUrl(l.resolvedHref||l.href)?'YES':'';
+    csvRows.push([l.moduleName,l.pageName,cpUrl,l.element,info.label,flagged,l.text,l.resolvedHref||l.href].map(esc).join(','));
+  });
+
+  csvRows.push('');
+  csvRows.push('COURSE FILES');
+  csvRows.push(['File Name','Type','Path','Size'].map(esc).join(','));
+  scanData.courseFiles.forEach(f=>{
+    const info=FILE_TYPE_INFO[f.type]||{label:f.type};
+    csvRows.push([f.name,info.label,f.path,f.size?formatBytes(f.size):''].map(esc).join(','));
+  });
+
+  csvRows.push('');
+  csvRows.push('BRANDING FLAGS');
+  if(scanData.brandingFlags.length===0){
+    csvRows.push(esc('No branding flags found.'));
+  } else {
+    csvRows.push(['Module','Page','Pattern Matched','Matched Text','Context (plain text)'].map(esc).join(','));
+    scanData.brandingFlags.forEach(f=>{
+      const context=f.context.replace(/<[^>]+>/g,'').replace(/&amp;/g,'&').replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/&quot;/g,'"');
+      csvRows.push([f.moduleName,f.pageName,f.patternLabel,f.matchedText,context].map(esc).join(','));
+    });
+  }
+
+  const blob=new Blob([csvRows.join('\n')],{type:'text/csv;charset=utf-8'});
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement('a'); a.href=url;
+  const date=new Date().toISOString().slice(0,10);
+  const base=(scanData.courseTitle||'canvas-course').replace(/[^a-z0-9]+/gi,'-').toLowerCase();
+  a.download=`${base}-content-scan-${date}.csv`;
+  a.style.display='none'; document.body.appendChild(a); a.click(); document.body.removeChild(a);
+  setTimeout(()=>URL.revokeObjectURL(url),1000);
+}
+
+// ── Modal helpers ──────────────────────────────────────────────────────────────
+function showNotCanvasModal(errMsg){
+  const e=document.getElementById('nc-err');
+  if(errMsg){ e.textContent='Technical detail: '+errMsg; e.style.display='block'; }
+  else e.style.display='none';
+  document.getElementById('nc-overlay').style.display='block';
+  document.getElementById('nc-modal').style.display='block';
+}
+function closeNotCanvasModal(){
+  document.getElementById('nc-overlay').style.display='none';
+  document.getElementById('nc-modal').style.display='none';
+}
+function showFileErrorModal(name){
+  document.getElementById('fe-msg').textContent=`"${name}" doesn't appear to be a Canvas export file.`;
+  document.getElementById('fe-overlay').style.display='block';
+  document.getElementById('fe-modal').style.display='block';
+}
+function closeFileErrorModal(){
+  document.getElementById('fe-overlay').style.display='none';
+  document.getElementById('fe-modal').style.display='none';
+}
+
+// Scroll-based jump button visibility
+window.addEventListener('scroll',()=>{
+  const btn=document.getElementById('jump-btn');
+  if(btn) btn.style.display=window.scrollY>400?'flex':'none';
+},{passive:true});
+
+</script>
